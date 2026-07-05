@@ -1,0 +1,217 @@
+id: netlink
+title: netlink as a tensor
+description: >
+  The Go library vishvananda/netlink mapped through the lens of weighted matrices.
+  Each cell is one (architectural layer × network domain) intersection.
+tags: [go, networking, systems, kernel]
+
+rowAxis:
+  id: layer
+  name: architectural layer
+  labels:
+    - key: A
+      label: A
+      sublabel: api
+    - key: B
+      label: B
+      sublabel: handle
+    - key: C
+      label: C
+      sublabel: nl/
+    - key: D
+      label: D
+      sublabel: kernel
+      outside: true
+
+colAxis:
+  id: domain
+  name: network domain
+  labels:
+    - key: iface
+      label: Interfaces
+      group: configure data path
+    - key: routing
+      label: Routing
+      group: configure data path
+    - key: tc
+      label: Traffic ctl
+      group: configure data path
+    - key: security
+      label: Security
+      group: extend & secure
+    - key: bpf
+      label: BPF
+      group: extend & secure
+    - key: diag
+      label: Diag
+      group: observe
+
+cells:
+  A:iface:
+    names: [LinkAdd, AddrAdd]
+    meta: "+ 20 more"
+    tags_emitted: [netlink-iface-api]
+  A:routing:
+    names: [RouteAdd, RouteList]
+    meta: "+ 12 more"
+    tags_emitted: [netlink-routing-api]
+  A:tc:
+    names: [QdiscAdd, FilterAdd]
+    meta: "+ 14 more"
+    tags_emitted: [netlink-tc-api]
+  A:security:
+    names: [XfrmPolicyAdd]
+    meta: "+ 8 more"
+    tags_emitted: [netlink-security-api]
+  A:bpf:
+    names: [BpfProgAttach]
+    meta: "+ 1 more"
+    tags_emitted: [netlink-bpf-api]
+  A:diag:
+    names: [SocketGet]
+    meta: "+ 4 more"
+    tags_emitted: [netlink-diag-api]
+  B:iface:
+    names: [H.LinkAdd]
+    meta: "+ 21 mirror"
+  B:routing:
+    names: [H.RouteAdd]
+    meta: "+ 13 mirror"
+  B:tc:
+    names: [H.QdiscAdd]
+    meta: "+ 15 mirror"
+  B:security:
+    names: [H.XfrmPolicyAdd]
+    meta: "+ 8 mirror"
+  B:bpf:
+    names: [H.BpfProgAttach]
+    meta: "+ 1 mirror"
+  B:diag:
+    names: [H.SocketGet]
+    meta: "+ 4 mirror"
+  C:iface:
+    names: [IfInfomsg, IfAddrmsg]
+    meta: "+ 8 attrs"
+  C:routing:
+    names: [RtMsg, FibRuleHdr]
+    meta: "+ 5 attrs"
+  C:tc:
+    names: [TcMsg, RtAttr]
+    meta: "+ 6 attrs"
+  C:security:
+    names: [XfrmUsersaInfo]
+    meta: "+ 5 attrs"
+  C:bpf:
+    names: [BpfAttr]
+    meta: "+ 1 attr"
+  C:diag:
+    names: [InetDiagMsg]
+    meta: "+ 4 attrs"
+  D:iface:
+    names: [rtnl_*link]
+    meta: ""
+  D:routing:
+    names: [fib_*]
+    meta: ""
+  D:tc:
+    names: [tc_modify_*]
+    meta: ""
+  D:security:
+    names: [xfrm_*_rcv]
+    meta: ""
+  D:bpf:
+    names: [bpf()]
+    meta: ""
+  D:diag:
+    names: [sock_diag_*]
+    meta: ""
+
+subProjections:
+  A:routing:
+    title: "Routing × Public API — operation × object type"
+    rowLabels: [Add, Del, List, Get, Replace, Append]
+    colLabels: [Route, Rule, Neigh]
+    data:
+      Add:Route: RouteAdd
+      Add:Rule: RuleAdd
+      Add:Neigh: NeighAdd
+      Del:Route: RouteDel
+      Del:Rule: RuleDel
+      Del:Neigh: NeighDel
+      List:Route: RouteList
+      List:Rule: RuleList
+      List:Neigh: NeighList
+      Get:Route: RouteGet
+      Replace:Route: RouteReplace
+      Append:Route: RouteAppend
+
+  A:iface:
+    title: "Interfaces × Public API — operation × object"
+    rowLabels: [Add/Up, Del/Down, By name, List]
+    colLabels: [Link lifecycle, Link state, Addr]
+    data:
+      Add/Up:Link lifecycle: LinkAdd
+      Add/Up:Link state: LinkSetUp
+      Add/Up:Addr: AddrAdd
+      Del/Down:Link lifecycle: LinkDel
+      Del/Down:Link state: LinkSetDown
+      Del/Down:Addr: AddrDel
+      By name:Link lifecycle: LinkByName
+      By name:Link state: LinkByIndex
+      By name:Addr: AddrList
+      List:Link lifecycle: LinkList
+
+  A:tc:
+    title: "Traffic Control × Public API — operation × object"
+    rowLabels: [Add, Del, List, Replace]
+    colLabels: [Qdisc, Class, Filter, Chain]
+    data:
+      Add:Qdisc: QdiscAdd
+      Add:Class: ClassAdd
+      Add:Filter: FilterAdd
+      Add:Chain: ChainAdd
+      Del:Qdisc: QdiscDel
+      Del:Class: ClassDel
+      Del:Filter: FilterDel
+      Del:Chain: ChainDel
+      List:Qdisc: QdiscList
+      List:Class: ClassList
+      List:Filter: FilterList
+      List:Chain: ChainList
+      Replace:Qdisc: QdiscReplace
+      Replace:Class: ClassChange
+      Replace:Filter: FilterReplace
+
+  A:security:
+    title: "Security × Public API — operation × subsystem"
+    rowLabels: [Add, Del, List, Update]
+    colLabels: [XfrmPolicy, XfrmState, Conntrack]
+    data:
+      Add:XfrmPolicy: XfrmPolicyAdd
+      Add:XfrmState: XfrmStateAdd
+      Add:Conntrack: ConntrackCreate
+      Del:XfrmPolicy: XfrmPolicyDel
+      Del:XfrmState: XfrmStateDel
+      Del:Conntrack: ConntrackDelete
+      List:XfrmPolicy: XfrmPolicyList
+      List:XfrmState: XfrmStateList
+      List:Conntrack: ConntrackTableList
+      Update:XfrmPolicy: XfrmPolicyUpdate
+      Update:XfrmState: XfrmStateUpdate
+
+  C:iface:
+    title: "Interfaces × nl/ — netlink message × attribute"
+    rowLabels: [NEWLINK, DELLINK, GETLINK, SETLINK]
+    colLabels: [Identity, State, Stats, Master]
+    data:
+      NEWLINK:Identity: IfInfomsg
+      NEWLINK:State: IFLA_OPERSTATE
+      NEWLINK:Master: IFLA_MASTER
+      DELLINK:Identity: IfInfomsg
+      GETLINK:Identity: IfInfomsg
+      GETLINK:State: IFLA_OPERSTATE
+      GETLINK:Stats: IFLA_STATS64
+      GETLINK:Master: IFLA_MASTER
+      SETLINK:Identity: IfInfomsg
+      SETLINK:State: IFLA_OPERSTATE
+      SETLINK:Master: IFLA_MASTER
